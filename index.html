@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Attendance System</title>
+<title>Autozon - Attendance System</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -9,10 +9,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
 
 <style>
-/* Original Styles - No Changes */
+/* Original Styles preserved */
 body{ font-family:Arial; background:linear-gradient(to right,#74ebd5,#9face6); padding:15px; }
 .container{ max-width:1200px; margin:auto; background:white; padding:20px; border-radius:12px; box-shadow:0 0 12px rgba(0,0,0,.15); }
-h2{text-align:center;margin-bottom:15px}
+
+/* New Header Styling */
+.brand-header { text-align: center; margin-bottom: 25px; }
+.brand-name { font-size: 36px; font-weight: 900; color: #2d3436; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+.brand-tagline { font-size: 14px; font-weight: bold; color: #0984e3; letter-spacing: 2px; text-transform: uppercase; margin-top: -5px; display: block; }
+
 .dashboard{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:15px; margin-bottom:20px; }
 .card{ padding:20px; border-radius:15px; text-align:center; font-weight:bold; box-shadow:0 6px 12px rgba(0,0,0,.15); }
 .card .count{ font-size:40px; display:block; margin-top:5px; }
@@ -23,7 +28,6 @@ h2{text-align:center;margin-bottom:15px}
 .halfday{background:#ffe0b2;}
 .clcard{background:#d1c4e9;}
 
-/* Extra Filter Style */
 .filter-box { background:#f9f9f9; padding:15px; border-radius:10px; margin-bottom:15px; border:1px solid #ddd; }
 
 @media(max-width:600px){ .dashboard{grid-template-columns:repeat(3,1fr);} .card{padding:12px;} .card .count{font-size:24px;} }
@@ -41,7 +45,7 @@ th{background:#333;color:white}
 .clrow{background:#9d69fd; color:white;}
 .sunday-present{background:#2be247;}
 .del{background:#d63031;color:white;border:none;padding:5px 10px}
-.report{background:#f1f2f6;padding:10px;margin-top:15px;border-radius:8px}
+.report{background:#f1f2f6;padding:10px;margin_top:15px;border-radius:8px}
 .excel{background:#27ae60}
 .pdf{background:#e17055}
 </style>
@@ -49,7 +53,10 @@ th{background:#333;color:white}
 <body>
 
 <div class="container">
-<h2>Attendance Dashboard</h2>
+<div class="brand-header">
+    <h1 class="brand-name">AUTOZON</h1>
+    <span class="brand-tagline">ENTRANCE AUTOMATION</span>
+</div>
 
 <div class="filter-box">
     <label>Select Month to View/Export</label>
@@ -127,7 +134,6 @@ th{background:#333;color:white}
 <input type="file" id="importFile" style="display:none" onchange="importData(event)">
 <button onclick="document.getElementById('importFile').click()" style="background:#636e72">RESTORE DATA (Upload)</button>
 <div id="report" class="report"></div>
-<div id="report" class="report"></div>
 
 <table>
 <thead>
@@ -142,7 +148,6 @@ th{background:#333;color:white}
 </div>
 
 <script>
-// Logic starts here - Original preserved
 let data = JSON.parse(localStorage.getItem("att")) || [];
 
 const selDate=document.getElementById("selDate");
@@ -234,7 +239,6 @@ function save(){
  monthlyReport();
 }
 
-// Table show with filter
 function show(){
  let h="";
  let m = parseInt(fMonth.value);
@@ -293,7 +297,6 @@ function monthlyReport(){
  report.innerHTML=`Present: ${p}<br>Weekday Leave: ${wd}<br>Sunday Leave: ${sd}<br>Half Day: ${hd}<br>Holiday: ${h}<br>CL: ${cl}`;
 }
 
-// Download Filtered Excel
 function downloadExcel(){
  let m = parseInt(fMonth.value);
  let y = parseInt(fYear.value);
@@ -311,29 +314,29 @@ function downloadExcel(){
  XLSX.writeFile(wb, `Attendance_${fMonth.options[fMonth.selectedIndex].text}_${y}.xlsx`);
 }
 
-// Download Filtered PDF
 function downloadPDF() {
     const { jsPDF } = window.jspdf;
     let doc = new jsPDF('p', 'mm', 'a4');
-    
     let m = parseInt(fMonth.value);
     let y = parseInt(fYear.value);
     let monthName = fMonth.options[fMonth.selectedIndex].text;
 
-    // --- 1. HEADER & EXTERNAL BORDER ---
-    // Page border (Thick)
     doc.setLineWidth(1);
     doc.rect(5, 5, 200, 287); 
 
-    doc.setFontSize(20);
-    doc.setTextColor(44, 62, 80);
-    doc.text("MONTHLY ATTENDANCE REPORT", 105, 20, { align: "center" });
+    doc.setFontSize(22);
+    doc.setTextColor(0, 0, 0);
+    doc.text("AUTOZON", 105, 18, { align: "center" });
     
-    doc.setFontSize(11);
-    doc.text(`Employee Attendance: ${monthName} ${y}`, 105, 27, { align: "center" });
-    doc.line(15, 32, 195, 32);
+    doc.setFontSize(10);
+    doc.setTextColor(9, 132, 227); // Blue colour tagline in PDF too
+    doc.text("ENTRANCE AUTOMATION", 105, 23, { align: "center" });
 
-    // --- 2. CALCULATIONS ---
+    doc.setFontSize(12);
+    doc.setTextColor(44, 62, 80);
+    doc.text(`Monthly Attendance Report: ${monthName} ${y}`, 105, 30, { align: "center" });
+    doc.line(15, 33, 195, 33);
+
     let p = 0, wd = 0, sd = 0, hd = 0, h = 0, cl = 0;
     let rows = [];
 
@@ -341,77 +344,60 @@ function downloadPDF() {
         let [dd, mm, yy] = x.date.split("/");
         if (+mm === m && +yy === y) {
             if (x.status == "Present") p++;
-            if (x.status == "Leave") { 
-                if (x.day == "Sunday") sd++; 
-                else wd++; 
-            }
+            if (x.status == "Leave") { if (x.day == "Sunday") sd++; else wd++; }
             if (x.status == "Half Day Leave") hd += 0.5;
             if (x.status == "Holiday") h++;
             if (x.status == "CL") cl++;
-
             let det = x.status == "Half Day Leave" ? x.halfType : (x.status == "Holiday" ? x.holiday : "-");
             rows.push([x.date, x.day, x.status, to12(x.intime), to12(x.outtime), x.perm || "-", det]);
         }
     });
 
-    // --- 3. INSIGHTS BOX (Sunday Leave Separate) ---
     doc.autoTable({
         startY: 38,
         head: [['Present', 'WD Leave', 'Sunday Leave', 'CL', 'Half Day', 'Holiday']],
         body: [[p, wd, sd, cl, hd, h]],
         theme: 'grid',
-        headStyles: { fillColor: [44, 62, 80], halign: 'center', lineWidth: 0.5, borderColor: [0, 0, 0] },
-        bodyStyles: { halign: 'center', fontStyle: 'bold', textColor: [0, 0, 0], lineWidth: 0.5, borderColor: [0, 0, 0] },
-        margin: { left: 15, right: 15 }
+        headStyles: { fillColor: [44, 62, 80], halign: 'center' },
+        bodyStyles: { halign: 'center', fontStyle: 'bold' }
     });
 
-    // --- 4. DETAILED TABLE (Single Page Optimization) ---
     doc.autoTable({
         startY: doc.lastAutoTable.finalY + 10,
         head: [["Date", "Day", "Status", "In", "Out", "Perm", "Details"]],
         body: rows,
         theme: 'grid',
-        styles: { fontSize: 8.5, cellPadding: 2, lineWidth: 0.3, borderColor: [0, 0, 0] },
-        headStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0], fontStyle: 'bold' },
-        columnStyles: {
-            0: { cellWidth: 25 },
-            1: { cellWidth: 25 },
-            2: { fontStyle: 'bold' }
-        },
-        // Row coloring logic
+        styles: { fontSize: 8.5 },
+        headStyles: { fillColor: [220, 220, 220], textColor: [0, 0, 0] },
         didParseCell: function(data) {
             if (data.section === 'body') {
                 let status = data.row.cells[2].raw;
                 if (status === 'Leave') data.cell.styles.textColor = [200, 0, 0];
-                if (status === 'Holiday') data.cell.styles.fillColor = [255, 250, 200];
             }
-        },
-        margin: { left: 15, right: 15, bottom: 20 }
+        }
     });
 
-    // --- 5. FOOTER ---
     let finalY = doc.lastAutoTable.finalY + 15;
-    if (finalY > 270) finalY = 275; // Ensuring it stays on one page
-
+    if (finalY > 275) finalY = 275;
     doc.setFontSize(9);
-    doc.text(`Report Generated: ${new Date().toLocaleDateString()}`, 15, finalY);
+    doc.setTextColor(0,0,0);
+    doc.text(`Generated: ${new Date().toLocaleDateString()}`, 15, finalY);
     doc.text("Authorized Signature: __________________", 195, finalY, { align: "right" });
 
-    doc.save(`Attendance_${monthName}_${y}.pdf`);
+    doc.save(`Autozon_Attendance_${monthName}_${y}.pdf`);
 }
-// Function to export all data to a JSON file
+
 function exportData() {
     let backup = localStorage.getItem("att");
-    if(!backup) return alert("No data found!");
+    if(!backup) return;
     let blob = new Blob([backup], {type: "application/json"});
     let url = URL.createObjectURL(blob);
     let a = document.createElement("a");
     a.href = url;
-    a.download = `attendance_backup_${new Date().toLocaleDateString()}.json`;
+    a.download = `autozon_backup_${new Date().toLocaleDateString()}.json`;
     a.click();
 }
 
-// Function to import data from a JSON file
 function importData(event) {
     let reader = new FileReader();
     reader.onload = function(e) {
